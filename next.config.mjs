@@ -1,9 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Disable ESLint during builds (stylistic rules only)
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   // Enable experimental features for better performance
   experimental: {
     // Enable server actions
