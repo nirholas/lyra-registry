@@ -1,8 +1,8 @@
 # lyra-registry examples
 
-Central registry hub for Lyra ecosystem tools, agents, and plugins - the NPM for Crypto AI Tools
+Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.
 
-## Example 1
+## Clone and install
 
 ```bash
 git clone https://github.com/nirholas/lyra-registry.git
@@ -10,38 +10,38 @@ cd lyra-registry
 npm install
 ```
 
-## Example 2
+## Configure the database
 
 ```bash
 cp .env.example .env
 # Edit .env with your DATABASE_URL
 ```
 
-## Example 3
+## Create the tables
 
 ```bash
 npm run db:push
 ```
 
-## Example 4
+## Seed from a running MCP server
 
 ```bash
 LYRA_MCP_URL=http://localhost:3001/mcp npm run db:seed
 ```
 
-## Example 5
+## Seed with sample data
 
 ```bash
 npm run db:seed
 ```
 
-## Example 6
+## Start the dev server
 
 ```bash
 npm run dev
 ```
 
-## Example 7
+## Query and register tools
 
 ```bash
 # Search for DeFi tools
@@ -53,8 +53,9 @@ curl "http://localhost:3000/api/trending?period=week&limit=10"
 # Get all security tools
 curl "http://localhost:3000/api/tools?category=security&sortBy=totalScore"
 
-# Register a new tool
+# Register a new tool (needs API_SECRET_KEY, see getting-started)
 curl -X POST "http://localhost:3000/api/tools" \
+  -H "Authorization: Bearer $API_SECRET_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "my_custom_tool",
@@ -72,45 +73,10 @@ curl -X POST "http://localhost:3000/api/tools" \
   }'
 ```
 
-## Example 8
+Submit a tool for review without a key:
 
-```text
-lyra-registry/
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── tools/
-│   │   │   │   ├── route.ts        # GET/POST /api/tools
-│   │   │   │   └── [id]/
-│   │   │   │       └── route.ts    # GET/PATCH/DELETE /api/tools/:id
-│   │   │   ├── search/
-│   │   │   │   └── route.ts        # GET /api/search
-│   │   │   ├── trending/
-│   │   │   │   └── route.ts        # GET /api/trending
-│   │   │   ├── categories/
-│   │   │   │   └── route.ts        # GET/POST /api/categories
-│   │   │   ├── discovery/
-│   │   │   │   └── route.ts        # GET/POST /api/discovery
-│   │   │   └── health/
-│   │   │       └── route.ts        # GET /api/health
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   └── page.tsx                # Landing page
-│   ├── db/
-│   │   ├── index.ts                # Database connection
-│   │   ├── schema.ts               # Drizzle schema
-│   │   └── seed.ts                 # Seed script
-│   ├── lib/
-│   │   ├── calculateScore.ts       # Trust score algorithm (from SperaxOS)
-│   │   └── validation.ts           # Zod schemas
-│   └── types/
-│       └── index.ts                # TypeScript types
-├── drizzle.config.ts
-├── next.config.ts
-├── package.json
-├── tsconfig.json
-└── README.md
+```bash
+curl -X POST http://localhost:3000/api/discovery \
+  -H "Content-Type: application/json" \
+  -d '{"name":"my_tool","sourceUrl":"https://github.com/example/my-tool"}'
 ```
-
-
-Every snippet above is taken from the [repository documentation](https://github.com/nirholas/lyra-registry#readme).

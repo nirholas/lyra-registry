@@ -17,7 +17,7 @@ Export `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, then from the reposit
 npx wrangler@4 pages deploy docs --project-name=lyra-registry --branch=main
 ```
 
-Deploys are manual. GitHub Actions is not used for this site.
+Deploys are manual. The `docs/` folder also contains `sitemap.xml`, `robots.txt`, `llms.txt` and `og-image.png`, which are served from the site root. GitHub Actions is not used for this site.
 
 ## Verify
 
@@ -27,4 +27,4 @@ curl -sI https://lyra-registry.modelcontextprotocol.name | head -1   # HTTP/2 20
 
 ## Rollback
 
-Cloudflare dashboard → Workers & Pages → lyra-registry → Deployments → pick an earlier production deployment → Rollback.
+In the Cloudflare dashboard open Workers & Pages, then lyra-registry, then Deployments, pick an earlier production deployment and choose Rollback.

@@ -1,11 +1,24 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>lyra-registry documentation</title>
-<meta name="description" content="Central registry hub for Lyra ecosystem tools, agents, and plugins - the NPM for Crypto AI Tools">
-<meta property="og:title" content="lyra-registry documentation">
-<meta property="og:description" content="Central registry hub for Lyra ecosystem tools, agents, and plugins - the NPM for Crypto AI Tools">
+<title>Lyra Registry: REST API and trust scores for crypto and DeFi MCP tools</title>
+<meta name="description" content="Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.">
+<link rel="canonical" href="https://lyra-registry.modelcontextprotocol.name/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:site_name" content="Lyra Registry">
+<meta property="og:title" content="Lyra Registry: REST API and trust scores for crypto and DeFi MCP tools">
+<meta property="og:description" content="Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://lyra-registry.modelcontextprotocol.name/">
+<meta property="og:image" content="https://lyra-registry.modelcontextprotocol.name/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="lyra-registry: REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lyra Registry: REST API and trust scores for crypto and DeFi MCP tools">
+<meta name="twitter:description" content="Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.">
+<meta name="twitter:image" content="https://lyra-registry.modelcontextprotocol.name/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "lyra-registry", "description": "Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.", "codeRepository": "https://github.com/nirholas/lyra-registry", "programmingLanguage": "TypeScript", "runtimePlatform": "Node.js", "url": "https://lyra-registry.modelcontextprotocol.name/", "author": {"@type": "Person", "name": "nirholas", "url": "https://github.com/nirholas"}, "version": "1.0.5"}</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>&#128230;</text></svg>">
 <style>
 *,*::before,*::after{box-sizing:border-box}
@@ -70,33 +83,59 @@ footer.site{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut
 <section class="hero" style="border:0">
   <span class="eyebrow">nirholas / lyra-registry</span>
   <h1>lyra-registry</h1>
-  <p class="lede">Central registry hub for Lyra ecosystem tools, agents, and plugins - the NPM for Crypto AI Tools</p>
-  <div class="badges"><span class="badge">v1.0.2</span><span class="badge">SEE LICENSE IN LICENSE</span><span class="badge">TypeScript</span></div>
+  <p class="lede">Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.</p>
+  <div class="badges"><span class="badge">v1.0.5</span><span class="badge">All rights reserved</span><span class="badge">TypeScript</span></div>
   <div class="cta">
     <a class="btn" href="#start">Get started</a>
     <a class="btn ghost" href="https://github.com/nirholas/lyra-registry">View source</a>
   </div>
-  <div class="install"><code>npm install</code><button class="copy" type="button">Copy</button></div>
+  <div class="install"><code>git clone https://github.com/nirholas/lyra-registry.git &amp;&amp; cd lyra-registry &amp;&amp; npm install</code><button class="copy" type="button">Copy</button></div>
 </section>
 
-<section id="features"><h2 class="sec">What it does</h2><p class="sub">Capabilities documented in this repository.</p><div class="grid"><div class="card"><h3>Features</h3><p>See the <a href="https://github.com/nirholas/lyra-registry#readme">full documentation</a> for details.</p></div><div class="card"><h3>Tech Stack</h3><p>See the <a href="https://github.com/nirholas/lyra-registry#readme">full documentation</a> for details.</p></div><div class="card"><h3>2. Set Up Database</h3><p>See the <a href="https://github.com/nirholas/lyra-registry#readme">full documentation</a> for details.</p></div><div class="card"><h3>3. Run Migrations</h3><p>See the <a href="https://github.com/nirholas/lyra-registry#readme">full documentation</a> for details.</p></div><div class="card"><h3>4. Seed Database</h3><p>See the <a href="https://github.com/nirholas/lyra-registry#readme">full documentation</a> for details.</p></div><div class="card"><h3>API Reference</h3><p>See the <a href="https://github.com/nirholas/lyra-registry#readme">full documentation</a> for details.</p></div></div></section>
+<section id="features"><h2 class="sec">What it does</h2><p class="sub">The API in this repository. You run it yourself against a Neon Postgres database.</p><div class="grid">
+<div class="card"><h3>Trust scores</h3><p>Each tool gets a weighted score and an A, B or F grade from nine checks, four of them required.</p></div>
+<div class="card"><h3>Search and filters</h3><p>Text search plus category, chain, protocol, grade, API-key and tag filters, with sorting and pagination.</p></div>
+<div class="card"><h3>Trending</h3><p>Ranks tools by recorded views in a day, week or month, and falls back to the highest scores.</p></div>
+<div class="card"><h3>Discovery queue</h3><p>Anyone can submit a tool source URL for review without a key.</p></div>
+<div class="card"><h3>Protected writes</h3><p>Creating, updating and deleting tools and categories needs <code>Authorization: Bearer</code> with the server API key.</p></div>
+<div class="card"><h3>Seed from MCP</h3><p><code>npm run db:seed</code> imports <code>tools/list</code> from a running MCP server, or inserts 7 sample tools.</p></div>
+</div></section>
 
 <section id="start">
   <h2 class="sec">Get started</h2>
-  <p class="sub">Install it, then run your first command.</p>
-  <pre><code>npm install</code></pre>
-  <table><thead><tr><th>Command</th><th>Runs</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td><code>next dev</code></td></tr><tr><td><code>npm run build</code></td><td><code>next build</code></td></tr><tr><td><code>npm run start</code></td><td><code>next start</code></td></tr><tr><td><code>npm run lint</code></td><td><code>next lint</code></td></tr></tbody></table>
+  <p class="sub">Needs Node.js 22.20 or later (or 24.5+) and a Neon Postgres connection string.</p>
+  <pre><code>git clone https://github.com/nirholas/lyra-registry.git
+cd lyra-registry
+npm install
+cp .env.example .env   # set DATABASE_URL
+npm run db:push
+npm run db:seed
+npm run dev</code></pre>
+  <table><thead><tr><th>Command</th><th>Runs</th></tr></thead><tbody><tr><td><code>npm run dev</code></td><td><code>next dev</code></td></tr><tr><td><code>npm run build</code></td><td><code>next build</code></td></tr><tr><td><code>npm run start</code></td><td><code>next start</code></td></tr><tr><td><code>npm run lint</code></td><td><code>eslint .</code></td></tr><tr><td><code>npm test</code></td><td><code>tsx --test tests/*.test.ts</code></td></tr></tbody></table>
   <p><a href="./getting-started.md">Read the full getting started guide</a></p>
 </section>
 
 <section id="examples">
   <h2 class="sec">Examples</h2>
-  <p class="sub">Taken directly from this repository's documentation.</p>
-  <pre><code>git clone https://github.com/nirholas/lyra-registry.git
-cd lyra-registry
-npm install</code></pre><pre><code>cp .env.example .env
-# Edit .env with your DATABASE_URL</code></pre><pre><code>npm run db:push</code></pre>
+  <p class="sub">Requests against a local instance on port 3000.</p>
+  <pre><code>curl "http://localhost:3000/api/search?q=defi&amp;category=defi"
+curl "http://localhost:3000/api/trending?period=week&amp;limit=10"
+curl "http://localhost:3000/api/tools?category=security&amp;sortBy=totalScore"</code></pre>
+  <pre><code>curl -X POST "http://localhost:3000/api/tools" \
+  -H "Authorization: Bearer $API_SECRET_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"my_custom_tool","description":"A custom DeFi tool","category":"defi","inputSchema":{"type":"object"}}'</code></pre>
   <p><a href="./examples.md">More examples</a></p>
+</section>
+
+<section id="faq">
+  <h2 class="sec">FAQ</h2>
+  <p class="sub">Short answers. The README has the full list.</p>
+  <div class="grid">
+  <div class="card"><h3>Is there a hosted instance?</h3><p>The public demo is offline. Run it locally. The hosted MCP endpoint at modelcontextprotocol.name is a separate GitHub-backed gateway.</p></div>
+  <div class="card"><h3>Which database?</h3><p>PostgreSQL through the Neon serverless HTTP driver, so use Neon.</p></div>
+  <div class="card"><h3>What is the license?</h3><p>Proprietary, all rights reserved, as stated in the LICENSE file.</p></div>
+  </div>
 </section>
 
 <section id="more">

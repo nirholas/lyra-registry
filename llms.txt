@@ -8,7 +8,7 @@
 - [Getting started](https://github.com/nirholas/lyra-registry/blob/main/docs/getting-started.md): install, database, seed, run
 - [Examples](https://github.com/nirholas/lyra-registry/blob/main/docs/examples.md): copy-paste API requests
 - [README](https://github.com/nirholas/lyra-registry/blob/main/README.md): API reference, trust score, FAQ
-- [Full text](https://lyra-registry.modelcontextprotocol.name/llms-full.txt)
+- [Full text](https://raw.githubusercontent.com/nirholas/lyra-registry/main/llms-full.txt)
 
 ## Links
 

@@ -1,0 +1,16 @@
+# lyra-registry
+
+> Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.
+
+## Docs
+
+- [Overview](https://lyra-registry.modelcontextprotocol.name/): features, setup, examples and FAQ
+- [Getting started](https://lyra-registry.modelcontextprotocol.name/getting-started.md): requirements, install, seed, run
+- [Examples](https://lyra-registry.modelcontextprotocol.name/examples.md): API requests
+- [README](https://github.com/nirholas/lyra-registry/blob/main/README.md): API reference, trust score, FAQ
+- [Full text](https://raw.githubusercontent.com/nirholas/lyra-registry/main/llms-full.txt)
+
+## Source
+
+- Repository: https://github.com/nirholas/lyra-registry
+- License: proprietary, all rights reserved
