@@ -2,8 +2,8 @@
     "schema_version": "v1",
     "name_for_human": "lyra-registry",
     "name_for_model": "lyra_registry",
-    "description_for_human": "Lyra Registry is a standalone API + MCP service that catalogs, scores, and serves metadata for all tools in the Lyra ecosystem. It enables discovery, evaluation, and integration of 800+ crypto, blockchain, DeFi, memecoin, NFT, metaverse, trading tools, MCP tools. The list will continue to grow.",
-    "description_for_model": "Lyra Registry is a standalone API + MCP service that catalogs, scores, and serves metadata for all tools in the Lyra ecosystem. It enables discovery, evaluation, and integration of 800+ crypto, blockchain, DeFi, memecoin, NFT, metaverse, trading tools, MCP tools. The list will continue to grow.",
+    "description_for_human": "Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.",
+    "description_for_model": "Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue. Read endpoints need no key. Write endpoints need an Authorization: Bearer key.",
     "auth": {
         "type": "none"
     },

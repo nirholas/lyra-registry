@@ -1,87 +1,69 @@
-# 🌙 Lyra Registry 
+# Lyra Registry
 
-> The NPM for Crypto AI Tools - Central registry for the Lyra ecosystem
- 
-Lyra Registry is a standalone API service that catalogs, scores, and serves metadata for all tools in the Lyra ecosystem. It enables discovery, evaluation, and integration of 800+ crypto & DeFi MCP tools.
+Lyra Registry is a Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, filters, trending, categories, a trust-score grade per tool and a queue for submitting new tools for review.
 
-Between builds I am working on cleaning up the main Lyra repo with over 800+ blockchain and cryptocurrency tools. I hope to release it soon.
+It ships as source you run yourself. The public demo deployment is offline, and the hosted MCP endpoint described below is a separate GitHub-backed gateway, not this database. Documentation: https://lyra-registry.modelcontextprotocol.name/
 
-## ✨ Features
+## Features
 
-- **📊 Trust Scoring** - Every tool is scored using the SperaxOS algorithm 
-- **🔍 Search & Filter** - Full-text search with category, chain, and protocol filters
-- **📈 Trending** - Track tool popularity and usage
-- **🔌 MCP Integration** - Auto-seed from running Lyra MCP servers
-- **🚀 Deploy Anywhere** - Deploy to any Node host in minutes
+- **Trust scoring**: every tool gets a score and an A, B or F grade from the weighted checklist in [Trust score](#trust-score). The algorithm is ported from SperaxOS.
+- **Search and filter**: text search with category, chain, protocol, grade, API-key and tag filters, plus sorting and pagination.
+- **Trending**: ranks tools by recorded views in a day, week or month window.
+- **Discovery queue**: anyone can submit a tool source URL for review through `POST /api/discovery`.
+- **Seeding from a running MCP server**: `npm run db:seed` imports `tools/list` from the server at `LYRA_MCP_URL` and falls back to 7 sample tools when none is reachable.
 
-The public demo deployment is offline while hosting is being migrated. Run it locally with the Quick Start below, or read the source at [github.com/nirholas/lyra-registry](https://github.com/nirholas/lyra-registry).
+## Tech stack
 
-## 🏗️ Tech Stack
+- Next.js 16 (App Router) and React 19
+- PostgreSQL through the Neon serverless HTTP driver (`@neondatabase/serverless`) with Drizzle ORM. A Neon database is the supported target.
+- TypeScript and Zod 4 for validation
+- Node.js `^22.20.0` or `>=24.5.0`
 
-- **Framework**: Next.js 14 (App Router)
-- **Database**: PostgreSQL (Neon/Supabase)
-- **ORM**: Drizzle
-- **Language**: TypeScript
-- **Validation**: Zod
-
-## 🚀 Quick Start
-
-### 1. Clone and Install
+## Quick start
 
 ```bash
 git clone https://github.com/nirholas/lyra-registry.git
 cd lyra-registry
 npm install
+cp .env.example .env     # set DATABASE_URL to a Neon Postgres connection string
+npm run db:push          # create the tables
+npm run db:seed          # import tools from LYRA_MCP_URL, or seed 7 sample tools
+npm run dev              # http://localhost:3000
 ```
 
-### 2. Set Up Database
-
-Create a PostgreSQL database on [Neon](https://neon.tech) or [Supabase](https://supabase.com) (free tier works).
+Then query it:
 
 ```bash
-cp .env.example .env
-# Edit .env with your DATABASE_URL
+curl "http://localhost:3000/api/health"
+curl "http://localhost:3000/api/search?q=defi"
 ```
 
-### 3. Run Migrations
+To seed from a running MCP server instead of the samples: `LYRA_MCP_URL=http://localhost:3001/mcp npm run db:seed`. The seed script also inserts 16 categories.
 
-```bash
-npm run db:push
-```
+### Environment variables
 
-### 4. Seed Database
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `DATABASE_URL` | yes | Postgres connection string |
+| `LYRA_MCP_URL` | no | MCP server read by `npm run db:seed` (default `http://localhost:3001/mcp`) |
+| `API_SECRET_KEY` | in production | Bearer token for write requests, see below |
+| `NEXT_PUBLIC_REGISTRY_URL` | no | Origin shown in the landing page curl examples |
 
-If you have a running Lyra MCP server:
+### Write access
 
-```bash
-LYRA_MCP_URL=http://localhost:3001/mcp npm run db:seed
-```
+`POST /api/tools`, `PATCH` and `DELETE /api/tools/:id`, and `POST /api/categories` require the header `Authorization: Bearer <API_SECRET_KEY>`. If `API_SECRET_KEY` is unset, these requests are refused with HTTP 503 when `NODE_ENV=production` and allowed in local development. Reads and `POST /api/discovery` need no key.
 
-Or seed with sample data:
-
-```bash
-npm run db:seed
-```
-
-### 5. Start Development Server
-
-```bash
-npm run dev
-```
-
-Visit http://localhost:3000 to see the landing page.
-
-## 📡 API Reference
+## API reference
 
 ### Tools
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/api/tools` | List all tools with pagination |
-| POST | `/api/tools` | Register a new tool |
+| POST | `/api/tools` | Register a new tool (Bearer key) |
 | GET | `/api/tools/:id` | Get tool by ID |
-| PATCH | `/api/tools/:id` | Update a tool |
-| DELETE | `/api/tools/:id` | Delete a tool |
+| PATCH | `/api/tools/:id` | Update a tool (Bearer key) |
+| DELETE | `/api/tools/:id` | Delete a tool (Bearer key) |
 
 ### Search & Discovery
 
@@ -90,7 +72,9 @@ Visit http://localhost:3000 to see the landing page.
 | GET | `/api/search?q=` | Full-text search |
 | GET | `/api/trending` | Get trending tools |
 | GET | `/api/categories` | List all categories |
-| POST | `/api/discovery` | Submit tool for review |
+| POST | `/api/categories` | Create a category (Bearer key) |
+| GET | `/api/discovery` | List queue items (`status`, default `pending`, newest 50) |
+| POST | `/api/discovery` | Submit a tool for review (open, no key) |
 | GET | `/api/health` | Health check & stats |
 
 ### Query Parameters
@@ -108,7 +92,7 @@ Visit http://localhost:3000 to see the landing page.
 | `tags` | string | Comma-separated tags |
 | `page` | number | Page number (default: 1) |
 | `limit` | number | Items per page (default: 20, max: 100) |
-| `sortBy` | string | Sort field: name, createdAt, totalScore, downloadCount |
+| `sortBy` | string | Sort field: name, createdAt, updatedAt, totalScore, downloadCount |
 | `sortOrder` | asc\|desc | Sort direction (default: desc) |
 
 #### `/api/trending`
@@ -118,6 +102,8 @@ Visit http://localhost:3000 to see the landing page.
 | `period` | day\|week\|month | Time period (default: week) |
 | `limit` | number | Number of results (default: 10, max: 50) |
 | `category` | string | Filter by category |
+
+`/api/trending` ranks tools by recorded views (each `GET /api/tools/:id` logs one) inside the period. With no logged views it falls back to the highest trust scores.
 
 ### Example Requests
 
@@ -131,8 +117,9 @@ curl "http://localhost:3000/api/trending?period=week&limit=10"
 # Get all security tools
 curl "http://localhost:3000/api/tools?category=security&sortBy=totalScore"
 
-# Register a new tool
+# Register a new tool (needs the server API key, see "Write access" below)
 curl -X POST "http://localhost:3000/api/tools" \
+  -H "Authorization: Bearer $API_SECRET_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "my_custom_tool",
@@ -150,141 +137,61 @@ curl -X POST "http://localhost:3000/api/tools" \
   }'
 ```
 
-## ⭐ Trust Score Algorithm
+## Trust score
 
-Every tool is scored using the SperaxOS trust algorithm. The score determines the tool's grade:
+The score is the sum of the weights below for the checks a tool passes. The grade is A at 80% or more with every required check met, B at 60 to 79% with every required check met, and F otherwise.
 
-| Criteria | Weight | Required |
-|----------|--------|----------|
-| Validated | 20 | ✅ |
-| Has Tools | 15 | ✅ |
-| Deployment | 15 | ✅ |
-| Documentation | 10 | ✅ |
-| Auto Deploy | 12 | |
-| License | 8 | |
-| Prompts | 8 | |
-| Resources | 8 | |
-| Claimed | 4 | |
+| Check | Weight | Required |
+|-------|--------|----------|
+| Validated | 20 | yes |
+| Has tools | 15 | yes |
+| Deployment | 15 | yes |
+| README | 10 | yes |
+| Deploys with more than a manual step | 12 | no |
+| License | 8 | no |
+| Prompts | 8 | no |
+| Resources | 8 | no |
+| Claimed | 4 | no |
 
-### Grades
+The implementation is in `src/lib/calculateScore.ts`.
 
-| Grade | Score | Description |
-|-------|-------|-------------|
-| **A** | 80%+ | All required items met, excellent tool |
-| **B** | 60-79% | All required items met, good tool |
-| **F** | <60% | Missing required items or low score |
-
-## 📁 Project Structure
+## Project structure
 
 ```
-lyra-registry/
-├── src/
-│   ├── app/
-│   │   ├── api/
-│   │   │   ├── tools/
-│   │   │   │   ├── route.ts        # GET/POST /api/tools
-│   │   │   │   └── [id]/
-│   │   │   │       └── route.ts    # GET/PATCH/DELETE /api/tools/:id
-│   │   │   ├── search/
-│   │   │   │   └── route.ts        # GET /api/search
-│   │   │   ├── trending/
-│   │   │   │   └── route.ts        # GET /api/trending
-│   │   │   ├── categories/
-│   │   │   │   └── route.ts        # GET/POST /api/categories
-│   │   │   ├── discovery/
-│   │   │   │   └── route.ts        # GET/POST /api/discovery
-│   │   │   └── health/
-│   │   │       └── route.ts        # GET /api/health
-│   │   ├── globals.css
-│   │   ├── layout.tsx
-│   │   └── page.tsx                # Landing page
-│   ├── db/
-│   │   ├── index.ts                # Database connection
-│   │   ├── schema.ts               # Drizzle schema
-│   │   └── seed.ts                 # Seed script
-│   ├── lib/
-│   │   ├── calculateScore.ts       # Trust score algorithm (from SperaxOS)
-│   │   └── validation.ts           # Zod schemas
-│   └── types/
-│       └── index.ts                # TypeScript types
-├── drizzle.config.ts
-├── next.config.ts
-├── package.json
-├── tsconfig.json
-└── README.md
+src/app/api/tools/            GET list, POST create; [id]/ for GET, PATCH, DELETE
+src/app/api/search/           GET search
+src/app/api/trending/         GET trending
+src/app/api/categories/       GET list, POST create
+src/app/api/discovery/        GET queue, POST submission
+src/app/api/health/           GET database check and stats
+src/app/page.tsx              landing page
+src/db/                       Drizzle connection, schema and seed script
+src/lib/                      auth.ts, calculateScore.ts, validation.ts
+tests/                        node:test suites, run with npm test
+docs/                         documentation site (static, deployed to Cloudflare Pages)
+next.config.mjs, drizzle.config.ts
 ```
 
-## 🚢 Deployment
+## Development
 
-### Vercel
+| Command | What it does |
+|---------|--------------|
+| `npm run dev` | Dev server on port 3000 |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npm run type-check` | `tsc --noEmit` |
+| `npm test` | Runs `tests/*.test.ts` with `tsx --test` |
+| `npm run db:generate` / `db:migrate` / `db:push` / `db:studio` | Drizzle Kit |
 
-1. Push to GitHub
-2. Import to Vercel
-3. Add `DATABASE_URL` environment variable
-4. Deploy
+The docs site in `docs/` is deployed with `npx wrangler@4 pages deploy docs --project-name=lyra-registry --branch=main` (details in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
-### Railway
+## Hosted MCP endpoint
 
-```bash
-railway init
-railway add
-railway variables set DATABASE_URL=...
-railway up
-```
+A separate hosted gateway exposes three MCP tools over Streamable HTTP. They search GitHub for MCP servers; they do not read this registry's database.
 
-## 🤝 Integration with Lyra Ecosystem
-
-### Auto-Seeding from Lyra MCP Server
-
-The registry can automatically import tools from a running Lyra MCP server:
-
-```bash
-# Start Lyra server
-cd ../Lyra && bun run build && bun dist/cli.mjs --transport=http --port=3001
-
-# Seed registry
-cd ../lyra-registry
-LYRA_MCP_URL=http://localhost:3001/mcp npm run db:seed
-```
-
-### Discovery Pipeline (via Lyra-Intel)
-
-The lyra-intel project can automatically discover and submit new tools:
-
-```python
-# In lyra-intel
-from lyra_intel.discovery import RegistrySubmitter
-
-submitter = RegistrySubmitter("http://localhost:3000/api/discovery")
-await submitter.submit_tool(tool, security_result)
-```
-
-## 📜 License
-
-All rights reserved. See [LICENSE](LICENSE).
-
-## 🔗 Links
-
-- [Lyra MCP Server](https://github.com/nirholas/Lyra) - The main MCP server with 280+ tools
-- [Lyra Intel](https://github.com/nirholas/lyra-intel) - Auto-discovery and security scanning
-- [SperaxOS](https://github.com/nirholas/SperaxOS) - The scoring algorithm source
-- [Sperax](https://sperax.io) - Sperax ecosystem
-
-
----
-
-## 🌐 Live HTTP Deployment
-
-**Lyra Registry** is deployed and accessible over HTTP via [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports#streamable-http) transport — no local installation required.
-
-**Endpoint:**
 ```
 https://modelcontextprotocol.name/mcp/lyra-registry
 ```
-
-### Connect from any MCP Client
-
-Add to your MCP client configuration (Claude Desktop, Cursor, SperaxOS, etc.):
 
 ```json
 {
@@ -297,69 +204,58 @@ Add to your MCP client configuration (Claude Desktop, Cursor, SperaxOS, etc.):
 }
 ```
 
-### Available Tools (3)
-
 | Tool | Description |
 |------|-------------|
-| `search_mcp_ecosystem` | Search MCP ecosystem |
-| `get_popular_mcp_servers` | Popular MCP servers |
+| `search_mcp_ecosystem` | Search MCP servers (`query`, `limit`) |
+| `get_popular_mcp_servers` | Popular MCP servers (`category`, `limit`) |
 | `get_sperax_mcp_servers` | All Sperax MCP servers |
 
-### Example Requests
-
-**Search MCP ecosystem:**
 ```bash
 curl -X POST https://modelcontextprotocol.name/mcp/lyra-registry \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_mcp_ecosystem","arguments":{"query":"crypto defi"}}}'
 ```
 
-**Popular MCP servers:**
-```bash
-curl -X POST https://modelcontextprotocol.name/mcp/lyra-registry \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_popular_mcp_servers","arguments":{"category":"crypto"}}}'
-```
+## FAQ
 
-**All Sperax MCP servers:**
-```bash
-curl -X POST https://modelcontextprotocol.name/mcp/lyra-registry \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_sperax_mcp_servers","arguments":{}}}'
-```
+### What is Lyra Registry?
 
-### List All Tools
+A REST API backed by Postgres that stores metadata for crypto and DeFi MCP tools (name, description, category, chains, protocols, input schema, quality flags) and returns it through search, filter, trending and category endpoints.
 
-```bash
-curl -X POST https://modelcontextprotocol.name/mcp/lyra-registry \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
-```
+### How is a tool's grade calculated?
 
-### Also Available On
+From nine weighted checks (validated, has tools, deployment, README, deploys with more than a manual step, license, prompts, resources, claimed). Grade A needs 80% or more with the four required checks met, B needs 60 to 79% with them met, anything else is F. See [Trust score](#trust-score).
 
-- **[SperaxOS](https://github.com/nirholas/SperaxOS)** - source for the MCP marketplace. The hosted marketplace is offline while hosting is being migrated.
-- **All 27 MCP servers** — See the full catalog at [modelcontextprotocol.name](https://modelcontextprotocol.name)
+### Which database does it need?
 
-> Powered by [modelcontextprotocol.name](https://modelcontextprotocol.name) — the open MCP HTTP gateway
+PostgreSQL reached through the Neon serverless HTTP driver, so use a Neon database. `DATABASE_URL` is the only required setting.
 
-## Documentation
+### How do I add or change tools?
 
-Full documentation site: **https://lyra-registry.modelcontextprotocol.name/**
+Send `POST /api/tools`, `PATCH /api/tools/:id` or `DELETE /api/tools/:id` with `Authorization: Bearer <API_SECRET_KEY>`. Without a configured key these routes return 503 in production. To propose a tool without a key, `POST /api/discovery` with a name and `sourceUrl`; it lands in a queue with status `pending`.
 
-- [Getting started](docs/getting-started.md) covers install and first run.
-- [Examples](docs/examples.md) has copy-paste snippets.
+### How do I fill an empty registry?
 
-## Star History
+Run `npm run db:seed`. It imports tools from the MCP server at `LYRA_MCP_URL`, guessing category, chains, protocols and API-key need from each tool's name and description. If that server is unreachable it seeds 7 sample tools instead.
 
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/lyra-registry&type=Date)](https://www.star-history.com/#nirholas/lyra-registry&Date)
+### Is there a hosted instance?
 
-<!-- nirholas:watermark -->
+The public demo deployment is offline. Run it locally with the Quick start above. The hosted MCP endpoint is a different service that searches GitHub for MCP servers.
 
----
+### What does the API return on errors?
 
-<p align="center">
-  Built by <a href="https://github.com/nirholas"><b>nirholas</b></a> · <a href="https://x.com/nichxbt">@nichxbt</a> · <a href="https://github.com/nirholas">github.com/nirholas</a>
-</p>
+JSON with `success: false`, an `error` and a `message`. Validation failures return 400, a duplicate tool name or discovery URL returns 409, missing or wrong write credentials return 401, and `/api/health` returns 503 when the database check fails.
 
-<!-- /nirholas:watermark -->
+### What is the license?
+
+The [LICENSE](LICENSE) file is a proprietary, all rights reserved license. The code is public to read but is not open source.
+
+## Related projects
+
+- [Lyra](https://github.com/nirholas/Lyra), the MCP server the seed script can import from
+- [lyra-intel](https://github.com/nirholas/lyra-intel), a code analysis CLI from the same author
+- [SperaxOS](https://github.com/nirholas/SperaxOS), the source of the scoring algorithm
+
+## License
+
+All rights reserved. See [LICENSE](LICENSE).

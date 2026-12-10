@@ -2,7 +2,7 @@
 
 ## Overview
 
-lyra-registry: Lyra Registry is a standalone API + MCP service that catalogs, scores, and serves metadata for all tools in the Lyra ecosystem. It enables discovery, evaluation, and integration of 800+ crypto, blockchain, DeFi, memecoin, NFT, metaverse, trading tools, MCP tools. The list will continue to grow.
+lyra-registry is a Next.js and Postgres REST API for crypto and DeFi MCP tool metadata. Write endpoints (`POST /api/tools`, `PATCH` and `DELETE /api/tools/:id`, `POST /api/categories`) require `Authorization: Bearer <API_SECRET_KEY>` and are refused with HTTP 503 in production when no key is set. `POST /api/discovery` is intentionally open and only adds rows to a review queue.
 
 ## Reporting a Vulnerability
 
