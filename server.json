@@ -1,46 +1,30 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.nirholas/lyra-registry",
-  "title": "Crypto Tools Registry",
-  "description": "Registry API for 800+ crypto, blockchain, DeFi, NFT, trading tools discovery",
+  "title": "Lyra Registry",
+  "description": "Search GitHub for MCP servers, including crypto and DeFi ones, through the hosted Lyra Registry gateway.",
   "repository": {
     "url": "https://github.com/nirholas/lyra-registry",
     "source": "github"
   },
   "version": "1.0.0",
-  "icons": [
-    {
-      "src": "https://raw.githubusercontent.com/nirholas/g1t/d9a0ee206b8136472c04384905999369f198b3c9/milady.svg",
-      "mimeType": "image/svg+xml"
-    }
-  ],
-  "packages": [
-    {
-      "registryType": "npm",
-      "identifier": "lyra-registry",
-      "version": "1.0.0",
-      "runtimeHint": "npx",
-      "transport": {
-        "type": "stdio"
-      },
-      "environmentVariables": []
-    }
-  ],
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
       "keywords": [
-        "crypto",
-        "tools",
-        "registry",
-        "blockchain",
-        "defi",
-        "nft",
-        "trading",
-        "discovery",
         "mcp",
-        "ai"
+        "registry",
+        "crypto",
+        "defi",
+        "discovery",
+        "github-search"
       ],
       "category": "Developer Tools"
     }
-  }
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://modelcontextprotocol.name/mcp/lyra-registry"
+    }
+  ]
 }
