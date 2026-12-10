@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb, schema } from '@/db';
+import { authorizeWrite } from '@/lib/auth';
 import { eq, sql } from 'drizzle-orm';
 import { updateToolSchema, type ApiResponse } from '@/lib/validation';
 import { calculateToolScore } from '@/lib/calculateScore';
@@ -65,6 +66,9 @@ export async function PATCH(
   request: NextRequest,
   { params }: RouteParams
 ) {
+  const denied = authorizeWrite(request);
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -172,6 +176,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: RouteParams
 ) {
+  const denied = authorizeWrite(request);
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const db = getDb();

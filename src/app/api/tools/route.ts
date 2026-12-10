@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb, schema } from '@/db';
+import { authorizeWrite } from '@/lib/auth';
 import { eq, sql, desc, asc, like, and, or } from 'drizzle-orm';
 import { createToolSchema, searchQuerySchema, type ApiResponse, type PaginatedResponse } from '@/lib/validation';
 import { calculateToolScore } from '@/lib/calculateScore';
@@ -130,6 +131,9 @@ export async function GET(request: NextRequest) {
  * POST /api/tools - Create a new tool
  */
 export async function POST(request: NextRequest) {
+  const denied = authorizeWrite(request);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     
@@ -185,7 +189,7 @@ export async function POST(request: NextRequest) {
         grade: scoreResult.grade,
         scoreData: {
           hasValidated: toolData.isValidated || false,
-          hasTools: toolData.hasTools || true,
+          hasTools: toolData.hasTools,
           hasDeployment: toolData.hasDeployment || false,
           hasDeployMoreThanManual: toolData.hasDeployMoreThanManual || false,
           hasReadme: toolData.hasReadme || false,

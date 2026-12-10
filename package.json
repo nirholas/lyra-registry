@@ -2,7 +2,8 @@
   "license": "SEE LICENSE IN LICENSE",
   "name": "lyra-registry",
   "version": "1.0.5",
-  "description": "Central registry hub for Lyra ecosystem tools, agents, and plugins - the NPM for Crypto AI Tools",
+  "description": "Next.js and Postgres REST API that catalogs, scores and serves metadata for crypto and DeFi MCP tools, with search, trending, categories and a discovery queue.",
+  "keywords": ["mcp", "model-context-protocol", "mcp-registry", "tool-registry", "crypto", "defi", "nextjs", "drizzle", "postgres", "rest-api"],
   "repository": {
     "type": "git",
     "url": "https://github.com/nirholas/lyra-registry.git"
@@ -18,7 +19,8 @@
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx src/db/seed.ts",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
@@ -44,7 +46,7 @@
   "bugs": {
     "url": "https://github.com/nirholas/lyra-registry/issues"
   },
-  "homepage": "https://github.com/nirholas/lyra-registry#readme",
+  "homepage": "https://lyra-registry.modelcontextprotocol.name",
   "mcpName": "io.github.nirholas/lyra-registry",
   "overrides": {
     "@esbuild-kit/core-utils": {

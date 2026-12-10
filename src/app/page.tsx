@@ -19,17 +19,9 @@ export default function Home() {
           The NPM for Crypto AI Tools
         </p>
         <p style={{ marginTop: '1rem', color: 'var(--secondary)' }}>
-          Discover, evaluate, and integrate 280+ crypto & DeFi MCP tools
+          Discover, evaluate and integrate crypto and DeFi MCP tools
         </p>
       </header>
-
-      {/* Quick Stats */}
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem', marginBottom: '4rem' }}>
-        <StatCard title="Total Tools" value="280+" icon="🔧" />
-        <StatCard title="Categories" value="15+" icon="📁" />
-        <StatCard title="Blockchains" value="10+" icon="⛓️" />
-        <StatCard title="Protocols" value="25+" icon="🏦" />
-      </section>
 
       {/* API Endpoints */}
       <section style={{ marginBottom: '4rem' }}>
@@ -45,8 +37,10 @@ export default function Home() {
             </thead>
             <tbody>
               <EndpointRow method="GET" endpoint="/api/tools" description="List and filter all tools" />
-              <EndpointRow method="POST" endpoint="/api/tools" description="Register a new tool" />
+              <EndpointRow method="POST" endpoint="/api/tools" description="Register a new tool (Bearer API key)" />
               <EndpointRow method="GET" endpoint="/api/tools/:id" description="Get tool details" />
+              <EndpointRow method="PATCH" endpoint="/api/tools/:id" description="Update a tool (Bearer API key)" />
+              <EndpointRow method="DELETE" endpoint="/api/tools/:id" description="Delete a tool (Bearer API key)" />
               <EndpointRow method="GET" endpoint="/api/search?q=" description="Search tools by name/description" />
               <EndpointRow method="GET" endpoint="/api/trending" description="Get trending tools" />
               <EndpointRow method="GET" endpoint="/api/categories" description="List all categories" />
@@ -96,6 +90,7 @@ curl "${API_BASE}/api/tools/[uuid]"
 
 # Register a new tool
 curl -X POST "${API_BASE}/api/tools" \\
+  -H "Authorization: Bearer $API_SECRET_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"name": "my-tool", "description": "...", "category": "defi", "inputSchema": {}}'`}</code>
         </pre>
@@ -108,21 +103,6 @@ curl -X POST "${API_BASE}/api/tools" \\
           Made with 🤍 by nich
         </p>
       </footer>
-    </div>
-  );
-}
-
-function StatCard({ title, value, icon }: { title: string; value: string; icon: string }) {
-  return (
-    <div style={{
-      background: 'var(--border)',
-      padding: '1.5rem',
-      borderRadius: '12px',
-      textAlign: 'center',
-    }}>
-      <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>{icon}</div>
-      <div style={{ fontSize: '2rem', fontWeight: 'bold' }}>{value}</div>
-      <div style={{ color: 'var(--secondary)' }}>{title}</div>
     </div>
   );
 }

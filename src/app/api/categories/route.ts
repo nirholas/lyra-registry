@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb, schema } from '@/db';
+import { authorizeWrite } from '@/lib/auth';
 import { eq, desc } from 'drizzle-orm';
 import { createCategorySchema, type ApiResponse } from '@/lib/validation';
 import type { Category } from '@/db/schema';
@@ -38,6 +39,9 @@ export async function GET() {
  * POST /api/categories - Create a new category
  */
 export async function POST(request: NextRequest) {
+  const denied = authorizeWrite(request);
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     
